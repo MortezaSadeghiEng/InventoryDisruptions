@@ -1,6 +1,6 @@
 # 4. Results
 
-*Draft 1, 2026-10-25, from the runs in `results/` (300 replications per configuration). Costs are annual and in millions of MU; ± values are 95% confidence interval half-widths. Figures are in `figures/`.*
+*Draft 1, 2026-10-25, from the runs in `simulation/results/` (300 replications per configuration). Costs are annual and in millions of MU; ± values are 95% confidence interval half-widths. Figures are in `simulation/figures/`.*
 
 ## 4.1 The textbook policy under disruption
 
@@ -58,6 +58,6 @@ The ranking of the levers is stable across all 19 settings. The advance-warning 
 ---
 
 **Notes for revision (not part of the text)**
-- Check Fig. 2 and Table 2 numbers against `results/E1_summary.csv` after any rerun.
+- Check Fig. 2 and Table 2 numbers against `simulation/results/E1_summary.csv` after any rerun.
 - Consider adding a variant of M3 that buys only the expected outage demand from the backup, since the current rule inflates the premium. This is a small change in `engine.py`.
 - Consider a sensitivity run on M2 with imperfect warning (for example 50% of outages announced), which would make the main managerial result more defensible.

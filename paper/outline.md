@@ -2,7 +2,7 @@
 
 **Working title:** Designing a Robust Inventory Strategy Against Supply Disruptions: A Simulation Study of Ordering Policies and Safety Stock for Critical Mining Consumables
 
-**Target:** about 8,000 to 10,000 words, APA 7. Reference numbers [n] refer to `claude/paper1/references.md`. Simulation settings are in `claude/paper1/parameters.md`.
+**Target:** about 8,000 to 10,000 words, APA 7. Reference numbers [n] refer to `references.md`. Simulation settings are in `parameters.md`.
 
 ---
 

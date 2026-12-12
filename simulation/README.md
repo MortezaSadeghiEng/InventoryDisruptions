@@ -2,12 +2,13 @@
 
 The simulation code for Paper 1, *Designing a Robust Inventory Strategy Against Supply Disruptions: A Simulation Study of Ordering Policies and Safety Stock for Critical Mining Consumables*.
 
-All data is synthetic. Every parameter is in `sim/config.py` and is documented in the project doc `claude/paper1/parameters.md`.
+All data is synthetic. Every parameter is in `sim/config.py` and is documented in `../paper/parameters.md`.
 
 ## Requirements
 Python 3.10 or later, with numpy, scipy, pandas, and matplotlib.
 
 ## Reproduce everything
+Run from this folder (`simulation/`):
 ```
 python experiments.py E0 E1 E2 E3 E4   # writes results/*.csv (about 10 min on 2 cores)
 python make_figures.py                 # writes figures/*.png and *.pdf

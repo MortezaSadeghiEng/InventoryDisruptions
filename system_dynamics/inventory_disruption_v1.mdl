@@ -1,0 +1,309 @@
+{UTF-8}
+Held at supplier=
+	INTEG (
+	Ordering-Shipping,
+		0)
+	~	unit
+	~	Orders placed but not yet shipped. Fills up while the supplier is in an outage and empties when it recovers.
+	|
+
+In transit=
+	INTEG (
+	Shipping-Arrival,
+		0)
+	~	unit
+	~	Goods shipped by sea and not yet arrived at the mine.
+	|
+
+Mine stock=
+	INTEG (
+	Arrival-Issues to plant,
+		Initial mine stock)
+	~	unit
+	~	Consumable on hand in the mine warehouse.
+	|
+
+Backlog=
+	INTEG (
+	Unmet demand-Backlog cleared,
+		0)
+	~	unit
+	~	Demand the warehouse could not meet (backorders). Stands in for lost production.
+	|
+
+Cumulative demand=
+	INTEG (
+	Demand,
+		0)
+	~	unit
+	~	Running total of demand, used for the fill rate.
+	|
+
+Cumulative filled from stock=
+	INTEG (
+	Filled from stock,
+		0)
+	~	unit
+	~	Running total of demand met directly from stock, used for the fill rate.
+	|
+
+Ordering=
+	IF THEN ELSE(Inventory position <= Reorder point, (INTEGER((Reorder point - Inventory position) / Order quantity) + 1) * Order quantity / TIME STEP, 0)
+	~	unit/Day
+	~	(s, Q) rule: when the inventory position is at or below s, order the smallest multiple of Q that lifts it above s.
+	|
+
+Shipping=
+	Supplier available * Held at supplier / TIME STEP
+	~	unit/Day
+	~	The supplier ships everything it holds when available and nothing during an outage.
+	|
+
+Arrival=
+	DELAY FIXED(Shipping, Lead time, 0)
+	~	unit/Day
+	~	Shipments arrive exactly one lead time after they leave. Deterministic, as a first step.
+	|
+
+Issues to plant=
+	Filled from stock + Backlog cleared
+	~	unit/Day
+	~	Material issued from the warehouse to the plant.
+	|
+
+Unmet demand=
+	Demand - Filled from stock
+	~	unit/Day
+	~	Part of today's demand that could not be met from stock.
+	|
+
+Backlog cleared=
+	MIN(Backlog / TIME STEP, MAX(0, Mine stock / TIME STEP - Filled from stock))
+	~	unit/Day
+	~	Backorders served from whatever stock is left after today's demand.
+	|
+
+Filled from stock=
+	MIN(Demand, Mine stock / TIME STEP)
+	~	unit/Day
+	~	Today's demand met directly from stock.
+	|
+
+Demand=
+	Mean demand
+	~	unit/Day
+	~	Daily consumption. Constant for now; noise or surges can be added later.
+	|
+
+Inventory position=
+	Mine stock + In transit + Held at supplier - Backlog
+	~	unit
+	~	What the planner sees when deciding to order: on hand, on the way, and on order, minus backorders.
+	|
+
+Reorder point=
+	Mean demand * Lead time + Safety factor * Sigma LTD
+	~	unit
+	~	s = expected lead-time demand plus safety stock (textbook formula).
+	|
+
+Safety stock=
+	Safety factor * Sigma LTD
+	~	unit
+	~	Textbook safety stock, shown for reference.
+	|
+
+Supplier available=
+	IF THEN ELSE(Time >= Outage start :AND: Time < Outage start + Outage duration, 0, 1)
+	~	Dmnl
+	~	1 when the supplier ships normally, 0 during the outage.
+	|
+
+Fill rate=
+	ZIDZ(Cumulative filled from stock, Cumulative demand)
+	~	Dmnl
+	~	Share of demand met directly from stock since the start of the run.
+	|
+
+Mean demand=
+	100
+	~	unit/Day [50,200,10]
+	~	Paper base case: 100 units per day.
+	|
+
+Lead time=
+	45
+	~	Day [10,90,1]
+	~	Paper base case: 45 days by sea (here without random variation).
+	|
+
+Order quantity=
+	2417
+	~	unit [500,6000,100]
+	~	EOQ from the paper: about 2,417 units.
+	|
+
+Safety factor=
+	0.61
+	~	Dmnl [0,12,0.25]
+	~	k = 0.61 is the textbook value for a 95% fill rate in the paper.
+	|
+
+Sigma LTD=
+	728
+	~	unit
+	~	Standard deviation of lead-time demand from the paper (sqrt(L*sD^2 + mD^2*sL^2)).
+	|
+
+Outage start=
+	365
+	~	Day [0,700,5]
+	~	Day the supplier stops shipping. Year 1 serves as warm-up.
+	|
+
+Outage duration=
+	30
+	~	Day [0,180,5]
+	~	Length of the outage. Paper base case: mean 30 days.
+	|
+
+Initial mine stock=
+	7500
+	~	unit
+	~	Starting stock, roughly reorder point plus one order quantity.
+	|
+
+********************************************************
+	.Control
+********************************************************~
+		Simulation Control Parameters
+	|
+
+FINAL TIME  = 730
+	~	Day
+	~	Two years: one warm-up year, then the outage year.
+	|
+
+INITIAL TIME  = 0
+	~	Day
+	~	The initial time for the simulation.
+	|
+
+SAVEPER  = 
+        TIME STEP
+	~	Day [0,?]
+	~	The frequency with which output is stored.
+	|
+
+TIME STEP  = 1
+	~	Day [0,?]
+	~	Daily time step, as in the paper.
+	|
+
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*Inventory disruption model
+$192-192-192,0,Times New Roman|12||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|96,96,100,0
+12,1,48,70,260,10,8,0,3,0,0,-1,0,0,0
+10,2,Held at supplier,290,260,40,20,3,3,0,0,0,0,0,0
+10,3,In transit,530,260,40,20,3,3,0,0,0,0,0,0
+10,4,Mine stock,770,260,40,20,3,3,0,0,0,0,0,0
+12,5,48,1010,260,10,8,0,3,0,0,-1,0,0,0
+1,8,6,2,4,0,0,22,0,0,0,-1--1--1,,1|(235,260)|
+1,9,6,1,100,0,0,22,0,0,0,-1--1--1,,1|(125,260)|
+11,6,0,180,260,6,8,34,3,0,0,1,0,0,0
+10,7,Ordering,180,282,28,11,40,3,0,0,-1,0,0,0
+1,12,10,3,4,0,0,22,0,0,0,-1--1--1,,1|(470,260)|
+1,13,10,2,100,0,0,22,0,0,0,-1--1--1,,1|(350,260)|
+11,10,0,410,260,6,8,34,3,0,0,1,0,0,0
+10,11,Shipping,410,282,28,11,40,3,0,0,-1,0,0,0
+1,16,14,4,4,0,0,22,0,0,0,-1--1--1,,1|(710,260)|
+1,17,14,3,100,0,0,22,0,0,0,-1--1--1,,1|(590,260)|
+11,14,0,650,260,6,8,34,3,0,0,1,0,0,0
+10,15,Arrival,650,282,28,11,40,3,0,0,-1,0,0,0
+1,20,18,5,4,0,0,22,0,0,0,-1--1--1,,1|(950,260)|
+1,21,18,4,100,0,0,22,0,0,0,-1--1--1,,1|(830,260)|
+11,18,0,890,260,6,8,34,3,0,0,1,0,0,0
+10,19,Issues to plant,890,282,51,11,40,3,0,0,-1,0,0,0
+12,22,48,650,500,10,8,0,3,0,0,-1,0,0,0
+10,23,Backlog,870,500,40,20,3,3,0,0,0,0,0,0
+12,24,48,1090,500,10,8,0,3,0,0,-1,0,0,0
+1,27,25,23,4,0,0,22,0,0,0,-1--1--1,,1|(815,500)|
+1,28,25,22,100,0,0,22,0,0,0,-1--1--1,,1|(705,500)|
+11,25,0,760,500,6,8,34,3,0,0,1,0,0,0
+10,26,Unmet demand,760,522,40,11,40,3,0,0,-1,0,0,0
+1,31,29,24,4,0,0,22,0,0,0,-1--1--1,,1|(1035,500)|
+1,32,29,23,100,0,0,22,0,0,0,-1--1--1,,1|(925,500)|
+11,29,0,980,500,6,8,34,3,0,0,1,0,0,0
+10,30,Backlog cleared,980,522,51,11,40,3,0,0,-1,0,0,0
+10,33,Outage start,300,90,40,11,8,3,0,0,0,0,0,0
+10,34,Outage duration,520,90,51,11,8,3,0,0,0,0,0,0
+10,35,Time,410,60,28,11,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+10,36,Supplier available,410,160,61,11,8,3,0,0,0,0,0,0
+10,37,Lead time,650,150,30,11,8,3,0,0,0,0,0,0
+10,38,Initial mine stock,790,170,61,11,8,3,0,0,0,0,0,0
+10,39,Order quantity,120,380,47,11,8,3,0,0,0,0,0,0
+10,40,TIME STEP,250,380,30,11,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+10,41,Inventory position,530,380,61,11,8,3,0,0,0,0,0,0
+10,42,Reorder point,330,450,44,11,8,3,0,0,0,0,0,0
+10,43,Safety factor,200,540,44,11,8,3,0,0,0,0,0,0
+10,44,Sigma LTD,330,560,30,11,8,3,0,0,0,0,0,0
+10,45,Safety stock,200,610,40,11,8,3,0,0,0,0,0,0
+10,46,Mean demand,520,600,37,11,8,3,0,0,0,0,0,0
+10,47,Demand,650,600,28,11,8,3,0,0,0,0,0,0
+10,48,Filled from stock,870,390,57,11,8,3,0,0,0,0,0,0
+10,49,TIME STEP,1060,400,30,11,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|12||128-128-128
+10,50,Cumulative demand,1200,600,57,11,8,3,0,0,0,0,0,0
+10,51,Cumulative filled from stock,1200,420,95,11,8,3,0,0,0,0,0,0
+10,52,Fill rate,1330,510,30,11,8,3,0,0,0,0,0,0
+1,53,33,36,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,54,34,36,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,55,35,36,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,56,36,11,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,57,2,11,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,58,40,11,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,59,11,15,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,60,37,15,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,61,38,4,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,62,4,41,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,63,3,41,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,64,2,41,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,65,23,41,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,66,41,7,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,67,42,7,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,68,39,7,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,69,40,7,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,70,46,42,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,71,37,42,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,72,43,42,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,73,44,42,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,74,43,45,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,75,44,45,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,76,46,47,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,77,47,48,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,78,4,48,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,79,49,48,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,80,47,26,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,81,48,26,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,82,23,30,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,83,4,30,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,84,48,30,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,85,49,30,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,86,48,19,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,87,30,19,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,88,47,50,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,89,48,51,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,90,50,52,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,91,51,52,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+///---\\\
+:L<%^E!@
+9:Current
+15:0,0,0,0,0,0
+19:100,0
+27:0,
+34:0,
+4:Time
+5:Mine stock
+24:0
+25:730
+26:730

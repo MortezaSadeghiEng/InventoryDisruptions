@@ -1,6 +1,6 @@
 # 3. Model and Methodology
 
-*Draft 1, 2026-10-25. Parameter values are listed in `parameters.md`; the code is in the project's simulation package (`paper1_sim`).*
+*Draft 1, 2026-10-25. Parameter values are listed in `../parameters.md`; the code is in `simulation/` at the repository root.*
 
 ## 3.1 System description
 

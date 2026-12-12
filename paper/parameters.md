@@ -93,5 +93,5 @@ Expected pattern to test, from [9]: M1 should be preferred when disruptions are 
 ## 7. Implementation notes
 
 - Python 3 (numpy, pandas, scipy, matplotlib). The daily loop is vectorised over variants × replications, and scheduled arrivals are held in a ring buffer.
-- `sim/config.py` holds the base parameters. `experiments.py E0 E1 E2 E3 E4` writes `results/*.csv`, and `make_figures.py` draws every figure from those CSV files.
+- `simulation/sim/config.py` holds the base parameters. `experiments.py E0 E1 E2 E3 E4` writes `results/*.csv`, and `make_figures.py` draws every figure from those CSV files.
 - Runtime: E0 takes about 1 s, E1 about 40 s, and each E2 cell about 8 s on a 2-core machine.

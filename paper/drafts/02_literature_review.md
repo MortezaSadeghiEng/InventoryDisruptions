@@ -1,6 +1,6 @@
 # 2. Literature Review
 
-*Draft 1, 2026-10-25. Citations follow APA 7 and refer to entries in `references.md`. Items marked [CHECK] must be confirmed against the full text before submission.*
+*Draft 1, 2026-10-25. Citations follow APA 7 and refer to entries in `../references.md`. Items marked [CHECK] must be confirmed against the full text before submission.*
 
 The question of how much inventory a firm should hold against unreliable supply sits at the intersection of three bodies of work that have developed largely in parallel. Inventory theory provides reorder point policies and safety stock formulas that are used in practice, but it treats lead time variation as a stationary random variable. The operations research literature on supply disruptions models rare and prolonged supply interruptions explicitly, but usually under stylised policies and demand assumptions. A third stream, concerned with supply chain resilience, relies increasingly on simulation to study how disruptions propagate and how firms recover. This section reviews each stream, then turns to mitigation strategies and to inventory management in mining, and closes by stating the gap that the present study addresses.
 
