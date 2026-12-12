@@ -1,0 +1,44 @@
+# --- OS / editor ---
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Build intermediates (code/build_pdf*.py) ---
+paper.md
+body_fa.md
+manuscript_fa.md
+paper_fa.html
+print.js
+node_modules/
+
+# --- Compiled papers (regenerated from the markdown sources) ---
+*.pdf
+
+# --- LaTeX / pandoc leftovers ---
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
