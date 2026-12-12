@@ -1,29 +1,35 @@
-# Inventory Strategy Against Supply Disruptions
+<div dir="rtl">
 
-Master thesis work by Morteza Sadeghi on inventory management for critical mining consumables under supply disruptions.
+# راهبرد موجودی در برابر اختلال در تأمین
 
-It starts from the paper *Designing a Robust Inventory Strategy Against Supply Disruptions: A Simulation Study of Ordering Policies and Safety Stock for Critical Mining Consumables* (manuscript draft 1, 2026-10-25). The paper simulates a single item, supplied by sea, under supplier outages and demand surges. It compares the (s, Q), (s, S) and (R, S) ordering policies, measures how far the textbook safety stock falls short, and compares three ways to reduce the risk: a larger static buffer, an advance-warning reorder point, and a backup supplier. All data are synthetic.
+این مخزن کار پایان‌نامهٔ کارشناسی ارشد مرتضی صادقی دربارهٔ مدیریت موجودی اقلام مصرفی حیاتی در معدن در شرایط اختلال در تأمین است.
 
-## Repository layout
+نقطهٔ شروع کار، مقالهٔ *طراحی راهبرد موجودی مقاوم در برابر اختلال در تأمین: مطالعهٔ شبیه‌سازی سیاست‌های سفارش‌دهی و موجودی اطمینان برای اقلام مصرفی حیاتی در معدن* است (پیش‌نویس اول، 2026-10-25). این مقاله یک قلم مصرفی را که از راه دریا تأمین می‌شود، در شرایط قطعی تأمین‌کننده و جهش تقاضا شبیه‌سازی می‌کند. سه سیاست سفارش‌دهی (s, Q)، (s, S) و (R, S) را مقایسه می‌کند، نشان می‌دهد موجودی اطمینانِ محاسبه‌شده با رابطهٔ کتاب‌های درسی تا چه اندازه کم است، و سه اهرم کاهش اثر را با هم می‌سنجد: موجودی اطمینان دائمیِ بزرگ‌تر، افزایش نقطهٔ سفارش پس از هشدار پیشاپیش، و تأمین‌کنندهٔ پشتیبان. همهٔ داده‌ها مصنوعی‌اند.
 
-| Folder | What is in it |
+## ساختار مخزن
+
+| پوشه | محتوا |
 |---|---|
-| [`paper/`](paper/) | The paper: manuscript (English and Persian), outline, parameter table, reference list, and the PDF build scripts. |
-| [`paper/drafts/`](paper/drafts/) | Earlier section drafts (literature review, methodology, results) written before the full manuscript. |
-| [`simulation/`](simulation/) | Python Monte Carlo simulation behind the paper's results: the `sim` package, experiments E0 to E4, and figure script. See [`simulation/README.md`](simulation/README.md). |
-| [`simulation/results/`](simulation/results/) | Summary CSV files from experiments E0 to E4. Every number in the paper traces back to these. |
-| [`system_dynamics/`](system_dynamics/) | Vensim system dynamics model of the same problem, used to explain the mechanism behind the paper's results, plus its diagrams. See [`system_dynamics/README.md`](system_dynamics/README.md). |
+| [`paper/`](paper/) | مقاله: متن کامل (انگلیسی و فارسی)، طرح کلی، جدول پارامترها، فهرست منابع و اسکریپت‌های ساخت PDF. |
+| [`paper/drafts/`](paper/drafts/) | پیش‌نویس‌های اولیهٔ بخش‌ها (مرور پیشینه، روش‌شناسی، نتایج) که پیش از متن کامل مقاله نوشته شدند. |
+| [`simulation/`](simulation/) | شبیه‌سازی مونت‌کارلو به زبان Python که نتایج مقاله از آن به دست آمده است: بستهٔ `sim`، آزمایش‌های E0 تا E4 و اسکریپت رسم نمودارها. راهنما: [`simulation/README.md`](simulation/README.md) |
+| [`simulation/results/`](simulation/results/) | فایل‌های CSV خلاصهٔ نتایج آزمایش‌های E0 تا E4. همهٔ اعداد مقاله به این فایل‌ها برمی‌گردند. |
+| [`system_dynamics/`](system_dynamics/) | مدل پویایی‌شناسی سیستم (Vensim) برای همین مسئله، که سازوکار پشت نتایج مقاله را نشان می‌دهد، به همراه نمودارهای آن. راهنما: [`system_dynamics/README.md`](system_dynamics/README.md) |
 
-Thesis chapters will go in a separate `thesis/` folder once drafting starts.
+فصل‌های پایان‌نامه پس از آغاز نگارش در پوشهٔ جداگانهٔ `thesis/` قرار می‌گیرند.
 
-## Where to start
+## از کجا شروع کنیم
 
-1. `paper/manuscript_v1.md` for the full argument and results.
-2. `paper/parameters.md` for every model parameter, scenario and performance measure.
-3. `simulation/README.md` to reproduce the results.
-4. `system_dynamics/README.md` for the Vensim model.
+1. فایل `paper/manuscript_v1.md` (یا نسخهٔ فارسی `paper/manuscript_v1_fa.md`) برای استدلال و نتایج کامل.
+2. فایل `paper/parameters.md` برای همهٔ پارامترهای مدل، سناریوها و شاخص‌های عملکرد.
+3. فایل `simulation/README.md` برای بازتولید نتایج.
+4. فایل `system_dynamics/README.md` برای مدل Vensim.
 
-## Reproducing the results
+## بازتولید نتایج
+
+برای اجرا به Python نسخهٔ 3.10 یا بالاتر و کتابخانه‌های numpy، scipy، pandas و matplotlib نیاز است. دستورها را از داخل پوشهٔ `simulation/` اجرا کنید:
+
+</div>
 
 ```
 cd simulation
@@ -31,4 +37,8 @@ python experiments.py E0 E1 E2 E3 E4   # writes results/*.csv (about 10 min on 2
 python make_figures.py                 # writes figures/
 ```
 
-Requires Python 3.10 or later with numpy, scipy, pandas and matplotlib.
+<div dir="rtl">
+
+اجرای کامل آزمایش‌ها روی دو هستهٔ پردازنده حدود 10 دقیقه طول می‌کشد. خروجی‌ها در `simulation/results/` و نمودارها در `simulation/figures/` ذخیره می‌شوند.
+
+</div>
