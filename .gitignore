@@ -42,3 +42,18 @@ node_modules/
 
 # --- Claude Code local settings ---
 .claude/settings.local.json
+
+# --- Claude instructions (local only, any folder) ---
+CLAUDE.md
+**/CLAUDE.md
+CLAUDE.local.md
+
+# --- Vensim installers (the model files in thesis/vensim/ stay tracked) ---
+*.dmg
+*.pkg
+*.exe
+*.msi
+Vensim*Install*
+vensim*install*
+Vensim*Setup*
+vensim*setup*
